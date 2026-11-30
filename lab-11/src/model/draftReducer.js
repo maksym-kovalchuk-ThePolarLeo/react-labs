@@ -1,4 +1,5 @@
 import { defaultMilk } from '../data/menu.js'
+import { produce } from 'immer'
 
 /**
  * Чернетка нового замовлення — стан форми «Нове замовлення»:
@@ -37,65 +38,48 @@ export const emptyDraft = Object.freeze({
  *
  * Невідома дія — помилка, у тексті якої є назва дії.
  */
-export function draftReducer(state, action) {
+export const draftReducer = produce((draft, action) => {
   switch (action.type) {
     case 'customer_changed': {
-      return {
-        ...state,
-        customerName: action.name,
-      }
+      draft.customerName = action.name
+      break
     }
     case 'drink_added': {
-      return {
-        ...state,
-        items: [
-          ...state.items,
-          {
-            id: action.id,
-            drink: action.drink,
-            size: 'M',
-            milk: defaultMilk(action.drink),
-            syrups: [],
-          },
-        ],
-      }
+      draft.items.push({
+        id: action.id,
+        drink: action.drink,
+        size: 'M',
+        milk: defaultMilk(action.drink),
+        syrups: [],
+      })
+      break
     }
     case 'size_chosen': {
-      return {
-        ...state,
-        items: state.items.map((item) =>
-          item.id === action.itemId ? { ...item, size: action.size } : item,
-        ),
+      const item = draft.items.find((i) => i.id === action.itemId)
+      if (item) {
+        item.size = action.size
       }
+      break
     }
     case 'milk_chosen': {
-      return {
-        ...state,
-        items: state.items.map((item) =>
-          item.id === action.itemId ? { ...item, milk: action.milk } : item,
-        ),
+      const item = draft.items.find((i) => i.id === action.itemId)
+      if (item) {
+        item.milk = action.milk
       }
+      break
     }
     case 'syrup_toggled': {
-      return {
-        ...state,
-        items: state.items.map((item) =>
-          item.id === action.itemId
-            ? {
-                ...item,
-                syrups: item.syrups.includes(action.syrup)
-                  ? item.syrups.filter((s) => s !== action.syrup)
-                  : [...item.syrups, action.syrup],
-              }
-            : item,
-        ),
+      const item = draft.items.find((i) => i.id === action.itemId)
+      if (item) {
+        item.syrups = item.syrups.includes(action.syrup)
+          ? item.syrups.filter((s) => s !== action.syrup)
+          : [...item.syrups, action.syrup]
       }
+      break
     }
     case 'item_removed': {
-      return {
-        ...state,
-        items: state.items.filter((item) => item.id !== action.itemId),
-      }
+      draft.items = draft.items.filter((item) => item.id !== action.itemId)
+      break
     }
     case 'draft_cleared': {
       return emptyDraft
@@ -103,4 +87,4 @@ export function draftReducer(state, action) {
     default:
       throw new Error(`Unknown action: ${action.type}`)
   }
-}
+})
