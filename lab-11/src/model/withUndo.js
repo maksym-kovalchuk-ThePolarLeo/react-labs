@@ -25,11 +25,38 @@
  * Поки що кидає помилку. Вимоги — у тестах tests/withUndo.test.js і
  * tests/HistoryButtons.test.jsx.
  */
-export function withUndo(/* reducer, limit = 20 */) {
-  throw new Error('Not implemented: withUndo')
+export function withUndo(reducer, limit = 20) {
+  return function (history, action) {
+    const { past, present, future } = history
+
+    switch (action.type) {
+      case 'undo': {
+        if (past.length === 0) return history
+        const previous = past[past.length - 1]
+        const newPast = past.slice(0, past.length - 1)
+        return {
+          past: newPast,
+          present: previous,
+          future: [present, ...future],
+        }
+      }
+      case 'redo': {
+        if (future.length === 0) return history
+        const next = future[0]
+        const newFuture = future.slice(1)
+        return { past: [...past, present], present: next, future: newFuture }
+      }
+      default: {
+        const newPresent = reducer(present, action)
+        if (newPresent === present) return history
+        const newPast = [...past, present].slice(-limit)
+        return { past: newPast, present: newPresent, future: [] }
+      }
+    }
+  }
 }
 
 /** Історія, з якої починають: present і порожні past та future. */
-export function createHistory(/* present */) {
-  throw new Error('Not implemented: createHistory')
+export function createHistory(present) {
+  return { past: [], present, future: [] }
 }
