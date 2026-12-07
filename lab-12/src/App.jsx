@@ -10,6 +10,7 @@ import {
   selectOrder,
 } from './model/queueReducer.js'
 import { createHistory, withUndo } from './model/withUndo.js'
+import { QueueContext, QueueDispatchContext } from './model/queueContext.js'
 
 // Створюється один раз, під час імпорту: у кожному рендері App отримує той
 // самий ред'юсер.
@@ -36,36 +37,38 @@ export default function App() {
     })
   }
 
+  const canUndo = history.past.length > 0
+  const canRedo = history.future.length > 0
+
   return (
-    <div className="app">
-      <header className="app-header">
-        <h1>Черга замовлень</h1>
-        <p className="lead">
-          Нове замовлення приймають у формі, а далі воно йде колонками зліва
-          направо.
-        </p>
-      </header>
-      <div className="workspace">
-        <OrderComposer onPlace={handlePlace} />
-        <main className="queue">
-          <HistoryButtons
-            canUndo={history.past.length > 0}
-            canRedo={history.future.length > 0}
-            onUndo={() => dispatch({ type: 'undo' })}
-            onRedo={() => dispatch({ type: 'redo' })}
-          />
-          <OrderDetails
-            order={openedOrder}
-            dispatch={dispatch}
-            onClose={() => setOpenedId(null)}
-          />
-          <OrderBoard
-            queue={queue}
-            dispatch={dispatch}
-            onOpen={(order) => setOpenedId(order.id)}
-          />
-        </main>
-      </div>
-    </div>
+    <QueueContext value={{ queue, canUndo, canRedo }}>
+      <QueueDispatchContext value={dispatch}>
+        <div className="app">
+          <header className="app-header">
+            <h1>Черга замовлень</h1>
+            <p className="lead">
+              Нове замовлення приймають у формі, а далі воно йде колонками зліва
+              направо.
+            </p>
+          </header>
+          <div className="workspace">
+            <OrderComposer onPlace={handlePlace} />
+            <main className="queue">
+              <HistoryButtons
+                canUndo={canUndo}
+                canRedo={canRedo}
+                onUndo={() => dispatch({ type: 'undo' })}
+                onRedo={() => dispatch({ type: 'redo' })}
+              />
+              <OrderDetails
+                order={openedOrder}
+                onClose={() => setOpenedId(null)}
+              />
+              <OrderBoard onOpen={(order) => setOpenedId(order.id)} />
+            </main>
+          </div>
+        </div>
+      </QueueDispatchContext>
+    </QueueContext>
   )
 }

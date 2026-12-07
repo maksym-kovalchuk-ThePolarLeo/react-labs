@@ -11,10 +11,12 @@
  * §4.5. Хуки для компонентів. Кожен читає свій контекст, а якщо компонент
  * рендериться не всередині <QueueProvider>, кидає помилку, у тексті якої
  * названо QueueProvider.
- *
- * Поки що хуки кидають помилку. Вимоги — у тестах
- * tests/queueContext.test.jsx і tests/QueueProvider.test.jsx.
  */
+
+import { createContext } from 'react'
+
+export const QueueContext = createContext(null)
+export const QueueDispatchContext = createContext(null)
 
 /** { queue, canUndo, canRedo } з найближчого QueueProvider. */
 export function useQueue() {
