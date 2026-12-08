@@ -1,7 +1,11 @@
 import { useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router'
 import { signIn } from '../../shared/auth/session.js'
+import { safeRedirect } from '../../shared/utils/safeRedirect.js'
 
 export default function LoginPage() {
+  const [searchParams] = useSearchParams()
+  const navigate = useNavigate()
   const [error, setError] = useState(null)
   const [pending, setPending] = useState(false)
 
@@ -12,7 +16,7 @@ export default function LoginPage() {
     setPending(true)
     try {
       await signIn(form.get('email'), form.get('password'))
-      // §4.6: тут перехід туди, куди користувач ішов перед входом.
+      navigate(safeRedirect(searchParams.get('redirectTo')), { replace: true })
     } catch (err) {
       setError(err.message)
     } finally {
